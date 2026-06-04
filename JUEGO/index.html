@@ -22,15 +22,26 @@
 
         <!-- Set the background colour of the document -->
         <style>
-            body {
-                background: #0;
-                color: #cccccc;
+            html, body {
+                width: 100%;
+                height: 100%;
                 margin: 0px;
                 padding: 0px;
                 border: 0px;
+                overflow: hidden;
+                background: #000000;
+                color: #cccccc;
+            }
+
+            body {
+                background: #0;
+                color: #cccccc;
             }
 
             canvas {
+                display: block;
+                width: 100%;
+                height: 100%;
                 image-rendering: optimizeSpeed;
                 -webkit-interpolation-mode: nearest-neighbor;
                 -ms-touch-action: none;
@@ -50,9 +61,15 @@
             
             /* Custom Runner Styles */
             div.gm4html5_div_class {
+                position: absolute;
+                top: 0px;
+                left: 0px;
+                width: 100%;
+                height: 100%;
                 margin: 0px;
                 padding: 0px;
                 border: 0px;
+                overflow: hidden;
             }
             div.gm4html5_login {
                 padding: 20px;
@@ -112,7 +129,7 @@
         </div>
 
         <!-- Run the game code -->
-        <script type="text/javascript" src="html5game/GeometryMarioSuperDash..js?cachebust=131642077"></script>
+        <script type="text/javascript" src="html5game/GeometryMarioSuperDash..js?cachebust=446507999"></script>
 
         <!-- Builtin injector for injecting runner path -->
         

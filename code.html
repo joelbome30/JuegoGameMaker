@@ -98,15 +98,11 @@
   <body class="bg-background text-on-background font-body-md overflow-x-hidden pixel-grid-bg">
 <!-- TopNavBar -->
 <nav class="flex justify-between items-center w-full px-margin-desktop h-[64px] bg-background z-50 fixed top-0 border-b-4 border-surface-container-highest">
-<div class="font-headline-md text-headline-md text-primary tracking-tighter">RETRO QUEST</div>
+<div class="font-headline-md text-headline-md text-primary tracking-tighter">GEOMETRY MARIO SUPER DASH</div>
 <div class="hidden md:flex gap-8">
 <a class="text-secondary-container font-bold border-b-2 border-secondary-container font-label-sm text-label-sm" href="#">Inicio</a>
-<a class="text-on-surface hover:text-primary transition-colors font-label-sm text-label-sm" href="#galeria">Galería</a>
 <a class="text-on-surface hover:text-primary transition-colors font-label-sm text-label-sm" href="#jugar">Jugar Ahora</a>
 </div>
-<button class="arcade-button bg-secondary-container text-on-secondary-container px-6 py-2 border-[3px] border-black font-label-sm text-label-sm">
-            LOGIN
-        </button>
 </nav>
 <main class="pt-[64px]">
 <!-- Hero Section -->
@@ -116,7 +112,7 @@
             </div>
 <div class="relative z-10 text-center max-w-4xl">
 <h1 class="font-headline-xl text-headline-xl mb-unit text-primary drop-shadow-[4px_4px_0px_#000] animate-pulse">
-                    RETRO QUEST
+                    GEOMETRY MARIO SUPER DASH
                 </h1>
 <p class="font-body-lg text-body-lg mb-8 text-on-surface-variant max-w-2xl mx-auto">
                     Embárcate en una aventura pixelada llena de desafíos y laberintos. Domina el arte del salto y la velocidad en un mundo de 8 bits diseñado para los valientes.
@@ -166,52 +162,24 @@
 </div>
 </div>
 </section>
-<!-- Galería -->
-<section class="py-24 px-margin-mobile md:px-margin-desktop bg-background" id="galeria">
-<h2 class="font-headline-lg text-headline-lg text-center mb-16 text-on-surface uppercase tracking-widest">Vistas de Mapa</h2>
-<div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
-<div class="beveled-border p-4 bg-surface-container-highest overflow-hidden">
-<img alt="Gameplay level 1" class="w-full aspect-video object-cover border-4 border-black" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBhk8EIa_7IwSciQK1MDQEQK5_juvMnbUCQ8Xbhj1gLO0A1KV2fADnuus9u5MKGKjbP7YWfz4uGrHuQ-ixQNvRJOFDt2TJN1dhn3hm4vzoUos8Qud-sWnakuuTwjzHh__-nDdz2YtreYBiUmUSEst5zur1u8e5sYXtUc__9ZN98mDCWiEkWBarq_Hi5SYMQJJlKH-0W7smQCECEonivMB6nPYHhq-nMGj8xN1Ry2GqHsxWDO0lqDRR_Uxl_n0EudpkfnhmpS80La3Y"/>
-<div class="mt-4 p-2 bg-black flex justify-between items-center">
-<span class="font-label-sm text-label-sm text-primary">MAPA_01: EL ORIGEN</span>
-<span class="font-label-sm text-label-sm text-error">NIVEL: FACIL</span>
-</div>
-</div>
-<div class="beveled-border p-4 bg-surface-container-highest overflow-hidden">
-<img alt="Gameplay level 2" class="w-full aspect-video object-cover border-4 border-black" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAmql-gD5IPTDT7UkvRHXR825eoeH4MOI7X3S93hPeQ25XSfDJ-31P99QwGr9L0SoXZ3urhjzpGqKH8E9u1wbTE5dJHw7Oe_K9bc62mZBYKZ48Cq1cAVEeJb_m3zuB3nP7KaU5fu5iFuwG-0VTNQ3G2BrSpzG_AelP8DhDjUeUbwVRggGaZcZUT_HPnag2Fr_S9AsVY-fjEwBW1ZDMU1IUd_1luRZdQfvqx-05jEoZ3cdCwFyHRklJWUq3AJx6OCm_zd5wKAGBgogA"/>
-<div class="mt-4 p-2 bg-black flex justify-between items-center">
-<span class="font-label-sm text-label-sm text-primary">MAPA_02: EL DESAFIO</span>
-<span class="font-label-sm text-label-sm text-error">NIVEL: EXPERTO</span>
-</div>
-</div>
-</div>
-</section>
 <!-- Zona de Juego -->
 <section class="py-12 px-margin-mobile md:px-margin-desktop bg-surface-container-low border-t-4 border-surface-container-highest" id="jugar">
-<div class="max-w-full mx-auto">
-                <div class="flex items-center gap-4 mb-8">
-<span class="w-4 h-4 bg-red-600 rounded-full animate-ping"></span>
-<h2 class="font-headline-lg text-headline-lg text-on-surface">ÁREA DE PRUEBAS</h2>
+<center>
+  <div style="width:70%; height:70vh;">
+    <iframe
+        src="JUEGO/index.html"
+        style="width:100%; height:100%; border:none;">
+    </iframe>
 </div>
-<div class="relative w-screen left-1/2 right-1/2 -mx-[50vw] h-[calc(100vh-300px)] bg-black beveled-border overflow-hidden">
-<iframe src="JUEGO/index.html" class="w-full h-full border-0" style="display: block; margin: 0; padding: 0;" allowfullscreen allow="fullscreen"></iframe>
-<div class="scanline absolute inset-0 z-20 pointer-events-none"></div>
-</div>
-      <!-- Controles en pantalla eliminados (usando teclado) -->
-</div>
+</center>
 </section>
 </main>
 <!-- Footer -->
 <footer class="flex flex-col md:flex-row justify-between items-center w-full px-margin-desktop py-gutter gap-4 bg-surface-container-lowest border-t-4 border-surface-container-highest">
-<div class="font-headline-md text-headline-md text-primary">RETRO QUEST</div>
 <div class="text-on-surface-variant font-label-sm text-label-sm text-center">
-            © 2024 PIXEL ADVENTURES. ALL RIGHTS RESERVED. MADE WITH GAMEMAKER.
+            © 2026 @joelbome30
         </div>
 <div class="flex gap-6">
-<a class="text-on-surface-variant hover:text-primary transition-colors font-label-sm text-label-sm hover:scale-105" href="#">Discord</a>
-<a class="text-on-surface-variant hover:text-primary transition-colors font-label-sm text-label-sm hover:scale-105" href="#">Twitter</a>
-<a class="text-on-surface-variant hover:text-primary transition-colors font-label-sm text-label-sm hover:scale-105" href="#">YouTube</a>
-</div>
 </footer>
 
     <script src="main.js"></script>
