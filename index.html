@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SUPERPARRY - Desvía, Sobrevive, Conquista</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+
+    <style>
+        :root {
+            --red: #db031a;
+            --blue: #82cfff;
+            --cyan: #00aeef;
+            --yellow: #f5c400;
+            --bg: #131313;
+            --bg2: #1b1b1b;
+            --border: #353535;
+            --text: #e2e2e2;
+            --muted: #bdc8d1;
+        }
+
+        * { box-sizing: border-box; }
+        body { background-color: var(--bg); color: var(--text); font-family: 'JetBrains Mono', monospace; overflow-x: hidden; }
+        .font-pixel { font-family: 'Press Start 2P', cursive; }
+
+        .arcade-btn {
+            border: 4px solid #000;
+            box-shadow: 4px 4px 0 #000;
+            transition: transform 0.1s, box-shadow 0.1s;
+            display: inline-block;
+        }
+        .arcade-btn:hover { transform: translate(2px, 2px); box-shadow: 2px 2px 0 #000; }
+        .arcade-btn:active { transform: translate(4px, 4px); box-shadow: 0 0 0 #000; }
+
+        /* Scanlines */
+        .scanlines::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.07) 2px, rgba(0,0,0,0.07) 4px);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Borde arcade cabinet */
+        .game-frame-wrapper {
+            background: #000;
+            border: 4px solid var(--border);
+            box-shadow: 0 0 0 4px #000, 0 0 0 8px var(--red), 0 0 0 12px #000, 0 0 50px rgba(130,207,255,0.12);
+            position: relative;
+        }
+
+        .cabinet-top {
+            background: #0a0a0a;
+            border-bottom: 4px solid var(--border);
+            padding: 8px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .cabinet-dot { width: 10px; height: 10px; border-radius: 50%; border: 2px solid #000; }
+
+        .cabinet-bottom {
+            background: #0a0a0a;
+            border-top: 4px solid var(--border);
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .key-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #1b1b1b;
+            border: 2px solid var(--border);
+            padding: 5px 10px;
+        }
+        .key {
+            background: #222;
+            border: 2px solid #444;
+            border-bottom: 4px solid #111;
+            padding: 3px 8px;
+            font-family: 'Press Start 2P', cursive;
+            font-size: 8px;
+            color: var(--blue);
+            min-width: 28px;
+            text-align: center;
+        }
+        .key.red { color: var(--red); border-color: var(--red); border-bottom-color: #6b0000; }
+        .key.yellow { color: var(--yellow); }
+
+        .iframe-container {
+            position: relative;
+            width: 100%;
+            max-width: 833px;
+            margin: 0 auto;
+        }
+        .iframe-container iframe {
+            display: block;
+            width: 100%;
+            aspect-ratio: 833 / 640;
+            border: none;
+            background: #000;
+        }
+
+        /* Loading screen */
+        .game-loading {
+            position: absolute;
+            inset: 0;
+            background: #000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            z-index: 10;
+            transition: opacity 0.5s;
+        }
+        .game-loading.hidden { opacity: 0; pointer-events: none; }
+
+        .pixel-loader {
+            display: flex;
+            gap: 5px;
+        }
+        .pixel-loader span {
+            width: 12px; height: 12px;
+            background: var(--red);
+            animation: pixelBlink 0.8s infinite;
+        }
+        .pixel-loader span:nth-child(2) { animation-delay: 0.15s; background: var(--blue); }
+        .pixel-loader span:nth-child(3) { animation-delay: 0.3s; background: var(--yellow); }
+        .pixel-loader span:nth-child(4) { animation-delay: 0.45s; background: var(--blue); }
+        .pixel-loader span:nth-child(5) { animation-delay: 0.6s; background: var(--red); }
+        @keyframes pixelBlink { 0%, 100% { opacity: 1; transform: scaleY(1); } 50% { opacity: 0.15; transform: scaleY(0.4); } }
+
+        .load-bar-track { width: 220px; height: 14px; border: 3px solid var(--blue); background: #111; }
+        .load-bar-fill { height: 100%; background: var(--blue); width: 0%; transition: width 0.15s; }
+
+        .fs-btn {
+            background: #1b1b1b;
+            border: 2px solid var(--border);
+            color: var(--muted);
+            padding: 4px 10px;
+            cursor: pointer;
+            font-family: 'Press Start 2P', cursive;
+            font-size: 8px;
+            transition: color 0.2s, border-color 0.2s;
+        }
+        .fs-btn:hover { color: var(--blue); border-color: var(--blue); }
+
+        /* Glitch */
+        @keyframes glitch {
+            0%, 100% { text-shadow: 4px 4px 0 #000; clip-path: none; }
+            18% { text-shadow: -3px 3px 0 var(--red), 5px -2px 0 var(--cyan); }
+            20% { text-shadow: 4px 4px 0 #000; }
+            58% { text-shadow: 3px -3px 0 var(--red), -3px 3px 0 var(--cyan); }
+            60% { text-shadow: 4px 4px 0 #000; }
+        }
+        .glitch-text { animation: glitch 4s infinite; }
+
+        /* Cursor blink */
+        @keyframes blink { 50% { opacity: 0; } }
+        .cursor { animation: blink 1s step-end infinite; }
+
+        /* Pixel corners */
+        .pixel-corner { position: absolute; width: 16px; height: 16px; }
+        .pixel-corner.tl { top: -4px; left: -4px; border-top: 4px solid var(--red); border-left: 4px solid var(--red); }
+        .pixel-corner.tr { top: -4px; right: -4px; border-top: 4px solid var(--red); border-right: 4px solid var(--red); }
+        .pixel-corner.bl { bottom: -4px; left: -4px; border-bottom: 4px solid var(--red); border-left: 4px solid var(--red); }
+        .pixel-corner.br { bottom: -4px; right: -4px; border-bottom: 4px solid var(--red); border-right: 4px solid var(--red); }
+
+        /* Parry flash effect on hero card */
+        @keyframes parryFlash {
+            0% { background: var(--bg2); }
+            50% { background: rgba(219,3,26,0.25); box-shadow: 0 0 20px rgba(219,3,26,0.4); }
+            100% { background: var(--bg2); }
+        }
+        .parry-card:hover { animation: parryFlash 0.4s ease; }
+
+        /* Mechanic cards */
+        .mech-card {
+            background: #000;
+            border-bottom: 4px solid transparent;
+            padding: 32px;
+            transition: background 0.2s, border-color 0.2s;
+        }
+        .mech-card:hover { background: #0e0e0e; }
+        .mech-card.c-red { border-color: var(--red); }
+        .mech-card.c-blue { border-color: var(--cyan); }
+        .mech-card.c-yellow { border-color: var(--yellow); }
+        .mech-card.c-gray { border-color: #555; }
+
+        /* Pill badge */
+        .pill {
+            display: inline-block;
+            font-family: 'Press Start 2P', cursive;
+            font-size: 7px;
+            padding: 4px 10px;
+            border: 2px solid currentColor;
+        }
+
+        nav a { text-decoration: none; }
+
+        /* Floating pixel decorations */
+        @keyframes floatPx {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+        .float-px { animation: floatPx 3s ease-in-out infinite; }
+        .float-px:nth-child(2) { animation-delay: 0.5s; }
+        .float-px:nth-child(3) { animation-delay: 1s; }
+        .float-px:nth-child(4) { animation-delay: 1.5s; }
+    </style>
+</head>
+
+<body class="pt-[64px]">
+
+    <!-- NAVEGACIÓN -->
+    <nav class="fixed top-0 w-full h-[64px] flex items-center justify-between px-4 md:px-16 bg-[#131313] border-b-4 border-[#353535] z-50">
+        <div class="font-pixel text-[16px] md:text-[20px] text-[#82cfff] tracking-tighter">SUPERPARRY</div>
+        <div class="hidden md:flex gap-8 items-center">
+            <a href="#" class="font-pixel text-[10px] text-[#db031a] border-b-2 border-[#db031a]">Inicio</a>
+            <a href="#mecanicas" class="font-pixel text-[10px] text-[#e2e2e2] hover:text-[#82cfff] transition-colors">Mecánicas</a>
+            <a href="#jugar" class="font-pixel text-[10px] text-[#e2e2e2] hover:text-[#82cfff] transition-colors">Jugar</a>
+        </div>
+        <a href="#jugar" class="md:hidden arcade-btn bg-[#db031a] text-white px-4 py-2 font-pixel text-[8px]">JUGAR</a>
+    </nav>
+
+    <main>
+
+        <!-- ═══════════════════════════════ HERO ═══════════════════════════════ -->
+        <section class="scanlines relative min-h-[85vh] flex flex-col items-center justify-center text-center px-4 md:px-16 py-24 overflow-hidden">
+
+            <!-- Pixel deco fondo -->
+            <div class="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
+                <div class="float-px absolute top-[15%] left-[8%] w-5 h-5 bg-[#db031a] opacity-35"></div>
+                <div class="float-px absolute top-[30%] left-[5%] w-3 h-3 bg-[#82cfff] opacity-25"></div>
+                <div class="float-px absolute top-[20%] right-[10%] w-4 h-4 bg-[#f5c400] opacity-25"></div>
+                <div class="float-px absolute top-[60%] right-[6%] w-5 h-5 bg-[#db031a] opacity-20"></div>
+                <div class="float-px absolute bottom-[20%] left-[12%] w-3 h-3 bg-[#00aeef] opacity-30"></div>
+                <div class="float-px absolute top-[45%] left-[3%] w-2 h-2 bg-[#f5c400] opacity-20"></div>
+                <!-- Líneas decorativas -->
+                <div class="absolute top-0 left-1/2 w-px h-full bg-gradient-to-b from-transparent via-[#353535] to-transparent opacity-30"></div>
+            </div>
+
+            <div class="relative z-10 max-w-3xl">
+                <p class="font-pixel text-[#db031a] text-[9px] mb-5 tracking-[0.3em] opacity-90">▶ INSERT COIN TO PLAY ◀</p>
+
+                <h1 class="font-pixel glitch-text text-[36px] md:text-[56px] text-[#82cfff] mb-3 leading-none tracking-tight">
+                    SUPER<br>PARRY
+                </h1>
+
+                <p class="font-pixel text-[#f5c400] text-[9px] mb-6 tracking-widest">
+                    — DESVÍA · SOBREVIVE · CONQUISTA —
+                </p>
+
+                <p class="text-[14px] md:text-[15px] text-[#bdc8d1] mb-10 leading-relaxed max-w-lg mx-auto">
+                    Las torretas te acechan. Las bolas de fuego no perdonan. Tu única arma: el <span class="text-[#db031a] font-bold">parry</span> perfecto. Desvía, destruye y sobrevive los 5 niveles antes de que el tiempo se agote.
+                </p>
+
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <a href="#jugar" class="arcade-btn bg-[#db031a] text-white px-8 py-4 font-pixel text-[13px]">
+                        ▶ JUGAR AHORA
+                    </a>
+                    <a href="#mecanicas" class="arcade-btn bg-[#1b1b1b] text-[#82cfff] px-8 py-4 font-pixel text-[13px]">
+                        MECÁNICAS
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══════════════════════════════ MECÁNICAS ═══════════════════════════════ -->
+        <section id="mecanicas" class="bg-[#1b1b1b] py-20 px-4 md:px-16 border-y-4 border-[#353535]">
+
+            <div class="max-w-5xl mx-auto">
+                <div class="text-center mb-12">
+                    <p class="font-pixel text-[#555] text-[8px] tracking-widest mb-3">CÓMO SE JUEGA</p>
+                    <h2 class="font-pixel text-[18px] md:text-[22px] text-[#82cfff]">MECÁNICAS<span class="cursor text-[#db031a]">_</span></h2>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+
+                    <!-- Parry -->
+                    <div class="mech-card c-red parry-card">
+                        <div class="w-12 h-12 bg-[#db031a] border-4 border-black mb-5 flex items-center justify-center">
+                            <span class="material-symbols-outlined text-2xl text-white">shield</span>
+                        </div>
+                        <span class="pill text-[#db031a] mb-3 block">PARRY</span>
+                        <p class="text-[12px] text-[#bdc8d1] leading-relaxed mt-3">
+                            Presiona <strong class="text-[#82cfff]">X</strong> en el momento justo para desviar una bola de fuego. Parry perfecto: la bola se duplica en velocidad y destruye la torreta que la disparó.
+                        </p>
+                    </div>
+
+                    <!-- Movimiento -->
+                    <div class="mech-card c-blue">
+                        <div class="w-12 h-12 bg-[#00aeef] border-4 border-black mb-5 flex items-center justify-center">
+                            <span class="material-symbols-outlined text-2xl text-black">open_with</span>
+                        </div>
+                        <span class="pill text-[#00aeef] mb-3 block">MOVIMIENTO</span>
+                        <p class="text-[12px] text-[#bdc8d1] leading-relaxed mt-3">
+                            Muévete en las <strong class="text-[#82cfff]">4 direcciones</strong> con las flechas del teclado. El personaje tiene aceleración y fricción — dominar el deslizamiento es clave para esquivar.
+                        </p>
+                    </div>
+
+                    <!-- Contrarreloj -->
+                    <div class="mech-card c-yellow">
+                        <div class="w-12 h-12 bg-[#f5c400] border-4 border-black mb-5 flex items-center justify-center">
+                            <span class="material-symbols-outlined text-2xl text-black">timer</span>
+                        </div>
+                        <span class="pill text-[#f5c400] mb-3 block">CONTRARRELOJ</span>
+                        <p class="text-[12px] text-[#bdc8d1] leading-relaxed mt-3">
+                            Tienes <strong class="text-[#82cfff]">30 segundos</strong> por nivel. Si el tiempo llega a cero, pierdes. Recoge los coleccionables dorados para ganar <strong class="text-[#f5c400]">+15 segundos</strong> de bonus.
+                        </p>
+                    </div>
+
+                    <!-- Niveles -->
+                    <div class="mech-card c-gray">
+                        <div class="w-12 h-12 bg-[#a2a3a3] border-4 border-black mb-5 flex items-center justify-center">
+                            <span class="material-symbols-outlined text-2xl text-black">layers</span>
+                        </div>
+                        <span class="pill text-[#a2a3a3] mb-3 block">5 NIVELES</span>
+                        <p class="text-[12px] text-[#bdc8d1] leading-relaxed mt-3">
+                            Llega a la <strong class="text-[#82cfff]">meta</strong> de cada nivel para avanzar. Abre puertas activando <strong class="text-[#82cfff]">switches</strong>. Cada nivel añade más torretas y trampas.
+                        </p>
+                    </div>
+
+                </div>
+
+                <!-- Tip especial -->
+                <div class="mt-8 border-2 border-[#db031a] bg-black p-6 flex items-start gap-4">
+                    <div class="font-pixel text-[#f5c400] text-[16px] mt-1">!</div>
+                    <div>
+                        <p class="font-pixel text-[#db031a] text-[9px] mb-2">ULTRAKILL PARRY</p>
+                        <p class="text-[12px] text-[#bdc8d1] leading-relaxed">
+                            Un parry perfecto activa el <strong class="text-[#f5c400]">HitStop</strong>: el juego se congela unos frames y la pantalla destella en blanco. Si el timing no es perfecto, el rebote aún es útil — la bola invierte dirección y te empuja ligeramente.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══════════════════════════════ ZONA DE JUEGO ═══════════════════════════════ -->
+        <section id="jugar" class="bg-[#0e0e0e] py-16 px-4">
+            <div class="max-w-[900px] mx-auto">
+
+                <!-- Header -->
+                <div class="text-center mb-10">
+                    <p class="font-pixel text-[#db031a] text-[9px] tracking-widest mb-3">▶ ARCADE ◀</p>
+                    <h2 class="font-pixel text-[18px] md:text-[22px] text-[#82cfff]">
+                        JUGAR AHORA<span class="cursor text-[#db031a]">_</span>
+                    </h2>
+                </div>
+
+                <!-- Arcade cabinet -->
+                <div class="game-frame-wrapper">
+                    <div class="pixel-corner tl"></div>
+                    <div class="pixel-corner tr"></div>
+                    <div class="pixel-corner bl"></div>
+                    <div class="pixel-corner br"></div>
+
+                    <!-- Top bar -->
+                    <div class="cabinet-top">
+                        <div class="flex items-center gap-2">
+                            <div class="cabinet-dot bg-[#db031a]"></div>
+                            <div class="cabinet-dot bg-[#f5c400]"></div>
+                            <div class="cabinet-dot bg-[#22c55e]"></div>
+                        </div>
+                        <span class="font-pixel text-[8px] text-[#bdc8d1]">SUPERPARRY v1.3</span>
+                        <button class="fs-btn" onclick="toggleFullscreen()" title="Pantalla completa">⛶ FS</button>
+                    </div>
+
+                    <!-- Iframe + loading -->
+                    <div class="iframe-container" id="gameContainer">
+                        <div class="game-loading" id="loadingScreen">
+                            <div class="pixel-loader">
+                                <span></span><span></span><span></span><span></span><span></span>
+                            </div>
+                            <p class="font-pixel text-[#82cfff] text-[10px]">CARGANDO SUPERPARRY...</p>
+                            <div class="load-bar-track">
+                                <div class="load-bar-fill" id="loadBar"></div>
+                            </div>
+                            <p class="font-pixel text-[#555] text-[8px]" id="loadPct">0%</p>
+                        </div>
+
+                        <iframe
+                            id="gameFrame"
+                            src="https://joelbome30.github.io/JuegoGameMaker/JUEGO/index.html"
+                            title="SUPERPARRY"
+                            allowfullscreen
+                            allow="fullscreen"
+                            onload="onGameLoaded()"
+                            onerror="onGameError()">
+                        </iframe>
+                    </div>
+
+                    <!-- Bottom bar — controles reales del juego -->
+                    <div class="cabinet-bottom">
+                        <div class="flex flex-wrap gap-3 items-center">
+                            <span class="font-pixel text-[8px] text-[#555]">CONTROLES:</span>
+
+                            <div class="key-badge">
+                                <span class="key">↑↓←→</span>
+                                <span class="font-pixel text-[8px] text-[#bdc8d1]">Mover</span>
+                            </div>
+
+                            <div class="key-badge">
+                                <span class="key red">X</span>
+                                <span class="font-pixel text-[8px] text-[#bdc8d1]">Parry</span>
+                            </div>
+
+                            <div class="key-badge">
+                                <span class="key yellow">R</span>
+                                <span class="font-pixel text-[8px] text-[#bdc8d1]">Reiniciar</span>
+                            </div>
+
+                            <div class="key-badge">
+                                <span class="key">ESC</span>
+                                <span class="font-pixel text-[8px] text-[#bdc8d1]">Pausa</span>
+                            </div>
+
+                            <div class="key-badge">
+                                <span class="key">ENTER</span>
+                                <span class="font-pixel text-[8px] text-[#bdc8d1]">Confirmar</span>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-3">
+                            <span class="font-pixel text-[8px] text-[#555]">© 2026 @joelbome30</span>
+                            <a href="https://github.com/joelbome30/JuegoGameMaker" target="_blank" rel="noopener"
+                               class="font-pixel text-[8px] text-[#82cfff] hover:text-white transition-colors border border-[#353535] hover:border-[#82cfff] px-2 py-1">
+                                ⌨ GITHUB
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <p class="text-center font-pixel text-[8px] text-[#2a2a2a] mt-6">
+                    Haz clic dentro del juego para capturar el teclado · Si no carga, verifica que GitHub Pages esté activo
+                </p>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="flex justify-center items-center w-full px-8 py-5 bg-[#0a0a0a] border-t-4 border-[#353535]">
+        <div class="font-pixel text-[9px] text-center text-[#bdc8d1]">
+            © 2026 @joelbome30 &nbsp;·&nbsp; SUPERPARRY &nbsp;·&nbsp;
+            <span class="text-[#db031a]">v1.3</span>
+        </div>
+    </footer>
+
+    <script>
+        // Loading bar simulation
+        let loadPct = 0;
+        const loadBar = document.getElementById('loadBar');
+        const loadPctEl = document.getElementById('loadPct');
+        const loadingScreen = document.getElementById('loadingScreen');
+
+        const loadInterval = setInterval(() => {
+            loadPct = Math.min(loadPct + Math.random() * 10, 90);
+            loadBar.style.width = loadPct + '%';
+            loadPctEl.textContent = Math.floor(loadPct) + '%';
+        }, 200);
+
+        function onGameLoaded() {
+            clearInterval(loadInterval);
+            loadBar.style.width = '100%';
+            loadBar.style.background = '#22c55e';
+            loadPctEl.textContent = '100% — ¡LISTO!';
+            setTimeout(() => { loadingScreen.classList.add('hidden'); }, 500);
+        }
+
+        function onGameError() {
+            clearInterval(loadInterval);
+            loadPctEl.textContent = 'ERROR — Verifica GitHub Pages';
+            loadPctEl.style.color = '#db031a';
+            loadBar.style.background = '#db031a';
+            loadBar.style.width = '100%';
+        }
+
+        // Fullscreen
+        function toggleFullscreen() {
+            const frame = document.getElementById('gameFrame');
+            if (!document.fullscreenElement) {
+                (frame.requestFullscreen || frame.webkitRequestFullscreen || frame.mozRequestFullScreen).call(frame);
+            } else {
+                document.exitFullscreen();
+            }
+        }
+
+        // Smooth scroll
+        document.querySelectorAll('a[href^="#"]').forEach(a => {
+            a.addEventListener('click', e => {
+                const target = document.querySelector(a.getAttribute('href'));
+                if (target) { e.preventDefault(); target.scrollIntoView({ behavior: 'smooth' }); }
+            });
+        });
+    </script>
+
+</body>
+</html>
